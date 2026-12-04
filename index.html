@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>King Ride — Pakistan First Ride & Transport Platform</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+:root{--navy:#101827;--navy2:#1d2d45;--gold:#e7b84b;--bg:#f3f5f8;--ink:#202938;--muted:#667085;--line:#e3e8ef;--white:#fff;--green:#147d57;--blue:#2463a6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Nastaliq Urdu",sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;text-align:center;padding:35px 16px 29px;border-bottom:5px solid var(--gold)}
+.brand{font-size:13px;letter-spacing:4px;color:var(--gold);font-weight:800}h1{font-size:clamp(27px,5vw,39px);margin:8px 0 2px}.sub{color:#d6dfeb;margin:0}
+main{max-width:1000px;width:calc(100% - 26px);margin:22px auto 40px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #10182708}
+h2{font-size:21px;color:var(--navy);margin:0 0 12px}h3{font-size:17px;color:var(--navy);margin:0 0 8px}
+p{margin:7px 0}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:3px 10px;background:#fff4d7;color:#79550b;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tile{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fbfcfe}.tile strong{display:block;color:var(--navy)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;position:relative;padding:8px 8px 8px 43px;border-bottom:1px solid var(--line)}.steps li:before{content:counter(s);position:absolute;left:2px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold);font-weight:bold;text-align:center;line-height:28px}
+.mock{max-width:370px;margin:12px auto;border:8px solid #202938;border-radius:28px;background:#f8fafc;overflow:hidden;box-shadow:0 10px 30px #10182720}
+.mocktop{background:var(--navy);color:white;text-align:center;padding:19px 12px}.mocktop b{color:var(--gold);letter-spacing:3px}.mockbody{padding:17px}.ridebtn{display:block;text-align:center;background:var(--gold);color:var(--navy);padding:13px;border-radius:12px;font-weight:bold;margin:10px 0}.mocksmall{font-size:12px;color:var(--muted);text-align:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button,.action{border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:white;font-weight:bold;cursor:pointer}.tabs button.active{background:var(--gold);color:var(--navy)}
+.panel{display:none;background:#f8fafc;border:1px solid var(--line);padding:16px;border-radius:12px}.panel.active{display:block}
+label{display:block;font-size:13px;font-weight:bold;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:9px;background:white;font:inherit}
+.notice{background:#eef7f2;border:1px solid #cce7d9;padding:14px;border-radius:12px}.warn{background:#fff8e8;border:1px solid #f0dfb4;padding:14px;border-radius:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--navy);background:#f7f9fc}
+.small{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:15px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:16px}table{font-size:13px}}
+@media print{body{background:white}.card{box-shadow:none;break-inside:avoid}.tabs button{display:none}.panel{display:block!important;margin:8px 0}}
+
+.mainnav{position:sticky;top:0;z-index:900;background:#101827;padding:9px;display:flex;gap:7px;overflow-x:auto;justify-content:flex-start}
+.mainnav a{white-space:nowrap;color:#fff;text-decoration:none;background:#263851;padding:8px 12px;border-radius:8px;font-size:13px}
+.mainnav a:hover{background:#e7b84b;color:#101827}.dashgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.dashbtn{padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;text-align:left;cursor:pointer;font-weight:bold;color:var(--navy)}
+#kingMap{height:340px;border-radius:12px;border:1px solid var(--line);z-index:1}.maprow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hiddenpanel{display:none}.hiddenpanel.active{display:block}
+@media(max-width:650px){.maprow,.formrow{grid-template-columns:1fr}#kingMap{height:280px}}
+#authGate{max-width:520px;margin:22px auto;border:2px solid var(--kr-yellow)}#appShell{display:none}.auth-tabs{display:flex;gap:8px}.auth-tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:#ddd;font-weight:bold}.auth-tabs button.active{background:var(--kr-yellow)}.ratebox{background:#fff8df;border:1px solid #e6c85b;padding:12px;border-radius:10px;margin:12px 0}.country-soon{opacity:.65;border:1px dashed #999}.dashboard-hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">KING RIDE GLOBAL</div>
+  <h1>Pakistan First — King Ride Global</h1>
+  <p class="sub">Aik global platform — har mulk ka apna nizam</p>
+</header>
+
+<section class="card" id="authGate">
+ <div style="text-align:center;background:#050505;color:#ffd400;padding:15px;border-radius:10px"><h2 style="color:#ffd400">KING RIDE — Pakistan Launch</h2><p>Account banayein ya sign in karein</p></div>
+ <div class="auth-tabs"><button type="button" class="active" onclick="setAuthMethod('gmail',this)">Gmail</button><button type="button" onclick="setAuthMethod('mobile',this)">Mobile Number</button></div>
+ <form id="authForm" onsubmit="demoAuth(event)">
+  <label id="authLabel">Gmail Address</label><input id="authIdentity" type="email" required placeholder="example@gmail.com">
+  <label>Password</label><input id="authPassword" type="password" minlength="6" required placeholder="Kam az kam 6 characters">
+  <label><input type="checkbox" required style="width:auto"> Main Terms & Privacy Policy qabool karta/karti hoon.</label>
+  <button class="action" type="submit" style="width:100%;margin-top:12px">Register / Sign In (Demo)</button>
+  <p class="small">Abhi demo verification hai. Gmail verification, mobile OTP aur secure accounts Firebase/backend lagne ke baad chalenge.</p>
+ </form>
+</section>
+<div id="appShell">
+<main>
+<div id="legacyPlanSections" hidden>
+<section class="card">
+  <span class="pill">MASTER PLAN · VERSION 1</span>
+  <h2 style="margin-top:9px">King Ride ka bunyadi model</h2>
+  <p>King Ride Global aik central platform hoga. Is ke zariye mukhtalif mulkon mein King Ride ki local operations chalengi. Pehla launch Pakistan mein hoga, lekin system ko shuru se international expansion ke liye tayar rakha jayega.</p>
+  <div class="grid">
+    <div class="tile"><strong>King Ride Global</strong><span class="muted">Central ownership, platform, brand standards aur global oversight.</span></div>
+    <div class="tile"><strong>King Ride Pakistan</strong><span class="muted">Pehla operational country; Pakistan ke qawaneen aur policies ke mutabiq.</span></div>
+    <div class="tile"><strong>Other Countries</strong><span class="muted">Har mulk ki alag local company/operation, policy aur approval.</span></div>
+    <div class="tile"><strong>One App Platform</strong><span class="muted">Aik app aur website, magar country-wise registration, currency aur rules.</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>1. Aam user ko app mein kya nazar aayega?</h2>
+  <p>App pehli dafa khulne par aam user ko sirf ride booking ka seedha aur asaan interface dikhaya jayega. Partner, district office ya country setup ke forms home screen par nahi honge.</p>
+  <div class="mock">
+    <div class="mocktop"><b>KING RIDE</b><div style="font-size:20px;font-weight:bold;margin-top:8px">Your Ride. Your Way.</div><div style="font-size:12px;color:#d6dfeb">Welcome to King Ride</div></div>
+    <div class="mockbody">
+      <div style="font-weight:bold;font-size:17px;text-align:center">Aap kahan jana chahte hain?</div>
+      <label>Pickup Location</label><input placeholder="Apni pickup location likhein" disabled>
+      <label>Destination</label><input placeholder="Manzil likhein" disabled>
+      <div id="rideAvailability" class="notice" style="text-align:center;font-size:12px">Is district mein King Ride service activation ka intezar hai.</div>
+      <div id="bookRideButton" class="ridebtn" style="opacity:.45;pointer-events:none">Book a Ride — Not Available Yet</div>
+      <div class="grid">
+        <div class="tile">🏍️<strong>Bike</strong></div><div class="tile">🚗<strong>Mini / AC / Premium Car</strong></div>
+        <div class="tile">📦<strong>Courier</strong></div><div class="tile">🚌<strong>Passenger Transport</strong></div>
+        <div class="tile" style="grid-column:1/-1">🚚<strong>Goods & Heavy Loading</strong></div>
+      </div>
+      <p class="mocksmall">Build / Partner Login sirf secondary menu mein hoga — home screen par partner forms nahi.</p>
+      <button type="button" class="action" style="width:100%;margin-top:8px" onclick="demoDistrictApproval()">Demo: District Partner Approved</button>
+      <p class="mocksmall">Yeh button sirf prototype demo ke liye hai.</p>
+    </div>
+  </div>
+  <ul>
+    <li>App khulte hi sab se pehle sirf ride/booking wala home screen nazar aayega.</li>
+    <li>Build / Partner Login ya registration aam user ke home screen par nahi hoga; yeh secondary menu mein alag se milega.</li>
+    <li>Bike, Mini Car, AC Car, Premium Car, Courier, Passenger Transport aur Goods/Heavy Loading services categories mein hongi.</li>
+    <li>Jab kisi district ka District Partner Central Admin se select aur approve ho jaye, aur us district ki services operational taur par activate kar di jayen, tab us district ke aam users ko “Book a Ride” ka option khul jayega.</li>
+    <li>Jis district mein abhi partner approve ya service activate nahi hui, wahan booking band rahegi aur user ko “King Ride Coming Soon” ka paigham nazar aayega.</li>
+  </ul>
+  <div class="notice"><strong>Activation rule:</strong> Sirf partner ka naam select karna kafi nahi. Central Admin ki approval, district setup aur service activation ke baad hi us district mein public booking on hogi.</div>
+</section>
+
+<section class="card">
+  <h2>2. User login ka tareeqa</h2>
+  <ol class="steps">
+    <li>App khol kar user Gmail ya mobile number se sign in karega.</li>
+    <li>Mobile number par OTP bheja jayega; Gmail ke liye email verification/OTP hoga.</li>
+    <li>Verification ke baad user ka basic account ban jayega.</li>
+    <li>User baad mein apni zaroorat ke mutabiq driver, courier partner, vehicle owner ya doosri service ke liye alag registration kar sakta hai.</li>
+    <li>Har extra role ki alag application, documents aur approval process hogi.</li>
+  </ol>
+  <div class="warn"><strong>Security:</strong> Sirf Gmail ya phone verify hone ka matlab driver ya partner approval nahi hoga. Har professional registration ki alag checking zaroori hogi.</div>
+</section>
+
+<section class="card">
+  <h2>3. App ke andar Build / Partner Registration</h2>
+  <p>Yeh section “Build / Become a Partner” ke secondary menu mein hoga. Is section mein login ya application ka option hoga; aam user app khole to pehle sirf ride services dekhega. Build section par jane wala applicant Gmail ya mobile number se login karke partner application try/submit kar sakega.</p>
+  <div class="grid">
+    <div class="tile"><strong>🇵🇰 Pakistan</strong><p>Pakistan ke liye District Partner / District Office registration.</p><span class="pill">First launch</span></div>
+    <div class="tile"><strong>🌍 International</strong><p>Doosre mulk ke liye Country Partner ya local operation ki application.</p><span class="pill">Policy approval required</span></div>
+  </div>
+  <div class="tabs">
+    <button class="active" onclick="showPanel('pk',this)">Pakistan Registration</button>
+    <button onclick="showPanel('intl',this)">International Registration</button>
+  </div>
+  <div id="pk" class="panel active">
+    <h3>Pakistan — District Partner Application</h3>
+    <p>Pakistan select karne par applicant ko apni location ke mutabiq province, district aur tehsil choose karna hoga.</p>
+
+    <div class="warn" id="districtPartnerPolicy">
+      <div class="notice" style="border:2px solid #d97706;padding:12px;margin-bottom:14px"><strong>لازمی ہدایت / MANDATORY:</strong> ڈسٹرکٹ پارٹنر رجسٹریشن مکمل کرنے سے پہلے نیچے دی گئی تمام شرائط اردو یا English میں پڑھیں۔ آخر میں موجود خالی چیک باکس پر خود نشان (✓) لگانا لازمی ہے۔ نشان لگائے بغیر رجسٹریشن آگے نہیں بڑھے گی۔ / Read all terms and tick the confirmation checkbox yourself. Registration must not proceed without this tick.</div>
+      <h3>District Partner — Complete Policy, Role & Responsibilities</h3>
+      <p><strong>Read the complete policy before applying. Choose Urdu or English below. You must understand and accept all terms before submitting your application.</strong></p>
+      <div class="tabs" style="margin:12px 0">
+        <button type="button" class="active" onclick="showPolicyLanguage('ur',this)">اردو</button>
+        <button type="button" onclick="showPolicyLanguage('en',this)">English</button>
+      </div>
+
+      <div id="policy-ur" class="policy-language" dir="rtl" lang="ur">
+        <h3>ڈسٹرکٹ پارٹنر کا مکمل کردار، اختیارات اور ذمہ داریاں</h3>
+        <p><strong>درخواست دینے سے پہلے تمام ہدایات پڑھیں۔ درخواست جمع کروانے سے آپ تصدیق کرتے ہیں کہ آپ نے پالیسی پڑھی، سمجھی اور قبول کی ہے۔</strong></p>
+        <h4>1۔ کردار اور ضلع کی ذمہ داریاں</h4>
+        <ul>
+          <li>آپ صرف اسی ضلع کے ڈسٹرکٹ پارٹنر ہوں گے جس کی درخواست کنگ رائیڈ سینٹرل ایڈمن منظور کرے گا۔</li>
+          <li>آپ اپنے منظور شدہ ضلع میں کمپنی کی منظور شدہ سروسز اور مقامی آپریشنز منظم کریں گے۔</li>
+          <li>آپ اپنے ضلع کے ڈرائیورز اور سروس فراہم کنندگان کی کارکردگی، ریٹنگز، شکایات اور پالیسی کی خلاف ورزیوں کی نگرانی کریں گے۔</li>
+          <li>آپ آپریشنل مسائل پر وارننگ دے سکتے ہیں، وضاحت طلب کر سکتے ہیں اور سینٹرل ایڈمن کو کارروائی کی سفارش بھیج سکتے ہیں۔</li>
+          <li>مستقل معطلی یا اکاؤنٹ ختم کرنے کا حتمی اختیار سینٹرل ایڈمن کے پاس ہوگا، سوائے اس کے کہ کمپنی تحریری طور پر کوئی مخصوص اختیار دے۔</li>
+          <li>آپ صرف اپنے ضلع کا اجازت یافتہ آپریشنل ڈیٹا دیکھ سکیں گے؛ دوسرے اضلاع کا نجی یا تفصیلی ریکارڈ نہیں۔</li>
+        </ul>
+        <h4>2۔ عملہ اور تنخواہیں</h4>
+        <ul>
+          <li>آپ اپنے ضلع کی ضرورت کے مطابق عملہ رکھ سکتے ہیں؛ عملے کی تعداد کی کوئی مقررہ حد نہیں۔</li>
+          <li>آپ ہر ملازم کا عہدہ، فرائض اور روزانہ، ہفتہ وار یا ماہانہ تنخواہ خود طے کریں گے۔</li>
+          <li>ہر ملازم کا الگ اکاؤنٹ اور لاگ اِن ہوگا۔ اجازت صرف اس کے کام کے مطابق دی جائے گی؛ مشترکہ لاگ اِن ممنوع ہے۔</li>
+          <li>عملے کی بھرتی، نگرانی، تنخواہ اور دیگر ادائیگیوں کی مکمل ذمہ داری آپ کی ہوگی۔</li>
+        </ul>
+        <h4>3۔ سب پارٹنرز / ایسوسی ایٹس</h4>
+        <ul>
+          <li>آپ اپنی ضرورت کے مطابق سب پارٹنرز یا ایسوسی ایٹس مقرر کر سکتے ہیں۔</li>
+          <li>آپ ان کی ذمہ داریاں، مقررہ ادائیگی یا فیصدی کمیشن اور ادائیگی کا شیڈول خود طے کریں گے۔</li>
+          <li>سب پارٹنرز کی ادائیگی آپ اپنے مختص حصے اور اپنے وسائل سے کریں گے۔ انہیں کنگ رائیڈ کے مرکزی کمیشن پر براہِ راست کوئی حق حاصل نہیں ہوگا۔</li>
+          <li>ہر سب پارٹنر کا الگ اکاؤنٹ ہوگا اور اسے صرف ضروری اجازتیں دی جائیں گی۔</li>
+        </ul>
+        <h4>4۔ کمیشن اور مالی نظام — پاکستان</h4>
+        <ul>
+          <li>پاکستان کے منظور شدہ ماڈل میں ضلع کے کل اہل ماہانہ کمیشن کا 70 فیصد کنگ رائیڈ مرکزی کمپنی اور 30 فیصد ڈسٹرکٹ پارٹنر کا ہوگا۔</li>
+          <li>ڈرائیورز اور سروس فراہم کنندگان سے کمپنی کا کمیشن مرکزی کنگ رائیڈ سسٹم وصول کرے گا۔ آپ کمپنی کا کمیشن براہِ راست وصول، روک یا اپنے پاس جمع نہیں کریں گے۔</li>
+          <li>سینٹرل اونر ہر ضلع کا الگ حساب رکھے گا اور پارٹنر کا 30 فیصد حصہ ماہانہ ادا کرے گا۔</li>
+          <li>آپ اپنے 30 فیصد حصے سے دفتر کا کرایہ، بجلی، انٹرنیٹ، عملے کی تنخواہیں، سب پارٹنرز کی ادائیگیاں اور دیگر مقامی اخراجات ادا کریں گے۔</li>
+          <li>اگر اخراجات آپ کے 30 فیصد حصے سے بڑھ جائیں تو اضافی رقم آپ خود ادا کریں گے۔ آپ 70/30 تناسب تبدیل نہیں کر سکتے۔</li>
+          <li>یہ شرح صرف پاکستان کے ماڈل کے لیے ہے۔ دوسرے ممالک کی شرح الگ پالیسی، مقامی قانون اور منظوری کے بعد مقرر ہوگی۔</li>
+        </ul>
+        <p><strong>مثال:</strong> اگر ضلع کا کل اہل ماہانہ کمیشن 10,00,000 روپے ہو تو کمپنی کا حصہ 7,00,000 روپے اور پارٹنر کا حصہ 3,00,000 روپے ہوگا۔ پارٹنر اپنے 3,00,000 روپے سے تمام مقامی اخراجات ادا کرے گا۔</p>
+        <h4>5۔ ڈرائیورز کا ذاتی ڈیٹا اور رازداری</h4>
+        <ul>
+          <li>رجسٹریشن اور ابتدائی تصدیق کے دوران آپ یا آپ کا مجاز تصدیقی عملہ صرف تصدیق کے لیے ضروری معلومات دیکھ سکے گا۔</li>
+          <li>منظوری کے بعد ڈرائیور کا CNIC، ذاتی تصویر، فون نمبر، پتہ، لائسنس کی کاپی، گاڑی کے کاغذات اور بینک تفصیلات آپ کے لیے پوشیدہ ہوں گی۔ ان تک صرف سینٹرل اونر یا مجاز مرکزی عملہ رسائی رکھے گا۔</li>
+          <li>آپ کو صرف ضروری آپریشنل معلومات، مثلاً ماسک شدہ ڈرائیور آئی ڈی، اسٹیٹس، ریٹنگ، سروس سرگرمی، شکایات اور ضلع کی متعلقہ رپورٹ دکھائی جائے گی۔</li>
+          <li>آپ کسی بھی شخص کا ذاتی ڈیٹا غیر مجاز فرد کے ساتھ شیئر، کاپی یا استعمال نہیں کریں گے۔</li>
+        </ul>
+        <h4>6۔ دفتر اور مقامی اخراجات</h4>
+        <ul>
+          <li>دفتر کا کرایہ، فرنیچر، بجلی، انٹرنیٹ، مقامی عملہ، مارکیٹنگ اور روزمرہ آپریشنل اخراجات آپ کی ذمہ داری ہوں گے۔</li>
+          <li>کنگ رائیڈ مرکزی کمپنی آپ کے دفتر یا عملے کے اخراجات ادا کرنے کی پابند نہیں ہوگی۔</li>
+        </ul>
+        <h4>7۔ درخواست، منظوری اور پابندی</h4>
+        <ul>
+          <li>درخواست، شناختی دستاویزات، دفتر کی تفصیلات اور لائیو سیلفی سینٹرل ایڈمن کو تصدیق کے لیے بھیجی جائیں گی۔</li>
+          <li>سینٹرل ایڈمن درخواست قبول یا مسترد کر سکتا ہے اور ضرورت پڑنے پر مزید معلومات طلب کر سکتا ہے۔</li>
+          <li>منظوری سے پہلے ڈسٹرکٹ ڈیش بورڈ بند رہے گا اور آپ آپریشن شروع نہیں کر سکیں گے۔ ڈیش بورڈ صرف منظوری کے بعد فعال ہوگا۔</li>
+          <li>آپ کمپنی کی پالیسی، سکیورٹی ہدایات، معاہدے اور پاکستان کے نافذالعمل قوانین کی پابندی کریں گے۔ غلط معلومات، جعل سازی، ڈیٹا کا غلط استعمال یا پالیسی کی سنگین خلاف ورزی پر درخواست مسترد یا پارٹنرشپ ختم کی جا سکتی ہے۔</li>
+        </ul>
+        <h4>8۔ درخواست اور منظوری</h4>
+        <p>درخواست دینے والا اوپر دی گئی ذمہ داریوں، کمیشن، عملے، رازداری اور ضلع کے آپریشنز سے متعلق ہدایات پڑھ کر قبول کرے گا۔ اس کے بعد رجسٹریشن فارم مکمل کرے گا۔ درخواست کی منظوری سینٹرل ایڈمن دے گا۔</p>
+      </div>
+
+      <div id="policy-en" class="policy-language" lang="en" hidden>
+        <h3>Complete District Partner Role, Authority and Responsibilities</h3>
+        <p><strong>Read every instruction before applying. By submitting the application, you confirm that you have read, understood and accepted this policy.</strong></p>
+        <h4>1. Role and District Responsibilities</h4>
+        <ul>
+          <li>You will be the District Partner only for the district approved by King Ride Central Admin.</li>
+          <li>You will organize and manage the company's approved services and local operations in your approved district.</li>
+          <li>You will monitor operational performance, ratings, complaints and policy violations of drivers and service providers in your district.</li>
+          <li>You may issue operational warnings, request explanations and recommend action to Central Admin.</li>
+          <li>Final authority for permanent suspension or account removal remains with Central Admin unless the company grants a specific written delegation.</li>
+          <li>You may access only permitted operational data for your own district, not private or detailed records from other districts.</li>
+        </ul>
+        <h4>2. Staff Hiring and Salaries</h4>
+        <ul>
+          <li>You may hire as many staff members as your district requires; there is no fixed maximum staff count.</li>
+          <li>You decide each employee's role, duties and daily, weekly or monthly salary.</li>
+          <li>Each employee must have an individual account and login. Access must match their duties; shared logins are prohibited.</li>
+          <li>You are fully responsible for hiring, supervision, salaries and all staff payments.</li>
+        </ul>
+        <h4>3. Sub-partners and Associates</h4>
+        <ul>
+          <li>You may appoint sub-partners or associates according to your operational needs.</li>
+          <li>You decide their duties, fixed payment or percentage commission, and payment schedule.</li>
+          <li>You pay sub-partners from your allocated share and your own resources. They have no direct claim to King Ride's central commission.</li>
+          <li>Each sub-partner must have a separate account with only the permissions required for their role.</li>
+        </ul>
+        <h4>4. Commission and Financial Model — Pakistan</h4>
+        <ul>
+          <li>Under the approved Pakistan model, 70% of the district's total eligible monthly commission belongs to King Ride Central Company and 30% belongs to the District Partner.</li>
+          <li>King Ride's central system collects company commission from drivers and service providers. You must not directly collect, hold or retain company commission.</li>
+          <li>The Central Owner keeps separate district-wise accounts and pays the Partner's 30% share monthly.</li>
+          <li>You use your 30% share to pay office rent, utilities, internet, staff salaries, sub-partner payments and other local operating costs.</li>
+          <li>If your expenses exceed your 30% share, you must cover the difference yourself. You cannot change the 70/30 split.</li>
+          <li>This rate applies to the Pakistan model only. Other countries will have separate rates after local policy, legal review and approval.</li>
+        </ul>
+        <p><strong>Example:</strong> If the district generates PKR 1,000,000 in total eligible monthly commission, the company receives PKR 700,000 and the Partner receives PKR 300,000. The Partner pays all local expenses from their PKR 300,000 share.</p>
+        <h4>5. Driver Personal Data and Privacy</h4>
+        <ul>
+          <li>During initial registration and verification, you or authorized verification staff may view only the information necessary for that verification task.</li>
+          <li>After approval, the driver's CNIC, personal photo, phone number, address, licence scan, vehicle documents and bank details must be hidden from you. Only the Central Owner or authorized central staff may access them.</li>
+          <li>You will see only necessary operational information, such as masked driver ID, status, rating, service activity, complaints and relevant district reports.</li>
+          <li>You must not share, copy or misuse anyone's personal data or disclose it to unauthorized people.</li>
+        </ul>
+        <h4>6. Office and Local Operating Expenses</h4>
+        <ul>
+          <li>You are responsible for office rent, furniture, utilities, internet, local staff, marketing and day-to-day operating expenses.</li>
+          <li>King Ride Central Company is not responsible for paying your office or staff expenses.</li>
+        </ul>
+        <h4>7. Application, Approval and Compliance</h4>
+        <ul>
+          <li>Your application, identity documents, office details and live selfie will be sent to Central Admin for verification.</li>
+          <li>Central Admin may approve or reject the application and may request additional information.</li>
+          <li>Your District Dashboard remains locked before approval. You may begin operations only after approval and dashboard activation.</li>
+          <li>You must follow company policies, security instructions, your agreement and applicable Pakistani laws. False information, fraud, data misuse or a serious policy breach may result in rejection or termination of the partnership.</li>
+        </ul>
+        <h4>8. Application and Approval</h4>
+        <p>Applicants must read and accept the responsibilities, commission model, staff rules, privacy rules and district operating instructions above before completing the registration form. Central Admin makes the final approval decision.</p>
+      </div>
+
+      <label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin-top:13px">
+        <input type="checkbox" id="pkInstructionsAccepted" required aria-required="true" style="width:auto;margin-top:6px">
+        <span id="policy-accept-ur"><strong>لازمی تصدیق (خالی چیک باکس پر نشان لگائیں):</strong> میں نے ڈسٹرکٹ پارٹنر کا مکمل کردار، اختیارات، ذمہ داریاں، 70/30 کمیشن پالیسی، عملے اور سب پارٹنرز کے اخراجات، ذاتی ڈیٹا کی رازداری، دفتر کے اخراجات، منظوری اور تمام ہدایات پڑھ اور سمجھ لی ہیں۔ میں ان شرائط کو قبول کرتا/کرتی ہوں اور تصدیق کرتا/کرتی ہوں کہ میری درخواست میں دی گئی معلومات درست ہیں۔</span>
+        <span id="policy-accept-en" hidden>I have read and understood the complete District Partner role, 70/30 commission policy, staff and sub-partner responsibilities, privacy rules and all instructions. I accept these terms and confirm that the information in my application is accurate.</span>
+      </label>
+    </div>
+
+    <h3>Registration Details aur Live Selfie</h3>
+    <label>Applicant Full Name</label><input placeholder="Poora naam">
+    <label>Mobile Number</label><input placeholder="+92 3XX XXXXXXX">
+    <label>Gmail / Email</label><input placeholder="name@gmail.com">
+    <label>Province</label><select><option>Province select karein</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Gilgit-Baltistan</option><option>Azad Jammu & Kashmir</option></select>
+    <label>District</label><input placeholder="District select/search">
+    <label>Tehsil</label><input placeholder="Tehsil select/search">
+    <label>Office Address</label><input placeholder="Mukammal office address">
+    <label>Live Selfie (Original CNIC haath mein pakar kar)</label><input type="file" accept="image/*" capture="user">
+    <label>CNIC Front Photo</label><input type="file" accept="image/*">
+    <label>CNIC Back Photo</label><input type="file" accept="image/*">
+    <label>Office Photos / Required Documents</label><input type="file" accept="image/*,.pdf" multiple>
+    <p class="small">Yeh sirf HTML prototype ke file selection controls hain. Asal app mein live camera verification aur secure upload backend se hoga.</p>
+    <div class="notice">Application submit hone ke baad Central Owner verification karega. Approval se pehle District Dashboard activate nahi hoga. Yeh page abhi demo hai; form data save ya submit nahi karta.</div>
+  </div>
+  <div id="intl" class="panel">
+    <h3>International — Country Application</h3>
+    <p>Applicant apna mulk select karega. Har mulk ka local partner model aur registration tabhi khulega jab King Ride Global us mulk ki policy, legal requirements aur operating process approve kar de.</p>
+    <label>Applicant Name</label><input placeholder="Full name">
+    <label>Email / Phone</label><input placeholder="Email ya international phone">
+    <label>Country</label><select><option>Country select karein</option><option>Saudi Arabia</option><option>United Arab Emirates</option><option>United Kingdom</option><option>Qatar</option><option>Oman</option><option>Bahrain</option><option>Kuwait</option><option>Other country</option></select>
+    <label>City / Region</label><input placeholder="City ya region">
+    <label>Application Type</label><select><option>Country Partner Interest</option><option>Local Operating Partner</option><option>District / City Partner</option></select>
+    <label>Proposal / Details</label><input placeholder="Apni tajweez likhein">
+    <div class="warn">Is waqt international country registration band / “Coming Soon” rahegi jab tak us mulk ki policy, legal checks, fees, commission aur partner agreement approve na ho.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>4. Pakistan pehle — baqi mulk baad mein</h2>
+  <ol class="steps">
+    <li>King Ride Global ke central rules, brand standards aur software tayar honge.</li>
+    <li>Pakistan ke liye local legal, tax, transport aur company requirements check karke King Ride Pakistan operations shuru hongi.</li>
+    <li>Pakistan mein province → district → tehsil structure aur District Partner applications activate hongi.</li>
+    <li>Central Owner district applications, documents aur office verification check karke approval dega.</li>
+    <li>Pakistan ka model stable hone ke baad har naye mulk ke liye alag feasibility, legal review, policy aur partner agreement banega.</li>
+    <li>Sirf approval ke baad us mulk ka registration option app mein active hoga.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>5. Har mulk ki apni policy</h2>
+  <p>International system mein har country ke liye alag configuration hogi. Pakistan ki policy doosre mulk par automatically apply nahi hogi.</p>
+  <table>
+    <thead><tr><th>Country setting</th><th>Har mulk mein alag set hogi</th></tr></thead>
+    <tbody>
+      <tr><td>Legal / Company</td><td>Local company registration, licence, permits aur contracts</td></tr>
+      <tr><td>Tax & Currency</td><td>Local tax rules, currency, invoices aur accounting</td></tr>
+      <tr><td>Transport Rules</td><td>Driver eligibility, vehicle rules, insurance aur permits</td></tr>
+      <tr><td>Partner Policy</td><td>Country, city/district partner roles, fees aur responsibilities</td></tr>
+      <tr><td>Commission</td><td>Local rates, collection method aur payout terms</td></tr>
+      <tr><td>Registration</td><td>Required identity, documents, checks aur approval workflow</td></tr>
+      <tr><td>App Language</td><td>Local language, support details aur user notices</td></tr>
+    </tbody>
+  </table>
+  <div class="notice"><strong>Important:</strong> Naye mulk ka registration tab tak “Coming Soon” rahega jab tak central owner us mulk ki policy aur legal setup approve na kare.</div>
+</section>
+
+<section class="card">
+  <h2>6. Pakistan District Partner ka financial model</h2>
+  <p>Pakistan ke liye filhal pehle se tay kiya gaya model:</p>
+  <div class="grid">
+    <div class="tile"><strong style="font-size:28px">70%</strong>King Ride central company ka hissa</div>
+    <div class="tile"><strong style="font-size:28px;color:var(--green)">30%</strong>District Partner ka hissa</div>
+  </div>
+  <p>Driver/service commissions central King Ride account mein collect honge. Central Owner district-wise hisaab rakhega aur District Partner ko us district ke total commission ka 30% monthly pay karega.</p>
+  <p>District Partner apne 30% hissay mein se staff salaries, sub-partner commission, office rent aur tamam local operating costs khud ada karega. Staff aur sub-partner management uske District Dashboard mein hoga.</p>
+  <div class="warn">Yeh 70/30 ratio filhal Pakistan ke approved business plan ka hissa hai. Doosre mulkon ke rates unki alag policy aur legal review ke baad hi set honge.</div>
+</section>
+
+<section class="card">
+  <h2>7. User aur Partner ke alag access</h2>
+  <table>
+    <thead><tr><th>Account type</th><th>Kya access hoga?</th></tr></thead>
+    <tbody>
+      <tr><td>Normal User</td><td>Rides, bookings, profile, support aur apni trip history</td></tr>
+      <tr><td>Driver / Service Provider</td><td>Alag approval ke baad apni service, trips aur earnings</td></tr>
+      <tr><td>District Partner</td><td>Sirf approved district ka dashboard, staff aur allowed reports</td></tr>
+      <tr><td>Country Operations</td><td>Sirf approved country ki assigned operations aur records</td></tr>
+      <tr><td>Central Owner / Super Admin</td><td>Global setup, country approvals, policies, permissions aur central finance oversight</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Personal documents aur sensitive data role-based permissions ke zariye protected honge. Backend par bhi access control hoga, sirf screen se hide karna kaafi nahi.</p>
+</section>
+
+<section class="card">
+  <h2>8. Website aur Android App ka plan</h2>
+  <div class="grid">
+    <div class="tile"><strong>Website</strong><p>Public booking website, service information, help/support aur partner application portal.</p></div>
+    <div class="tile"><strong>Android App</strong><p>Normal customer riding app, driver/service registration flows aur secure partner access.</p></div>
+    <div class="tile"><strong>Admin System</strong><p>Central Owner dashboard, country configuration, district approvals aur finance.</p></div>
+    <div class="tile"><strong>Backend / Database</strong><p>Login OTP, booking, documents, roles, country rules, payment records aur audit logs.</p></div>
+  </div>
+  <div class="warn"><strong>Development note:</strong> Yeh HTML clickable design/prototype hai, live app nahi. Is mein OTP send, account creation, document upload, database, maps, payments ya actual booking abhi connect nahi. In features ke liye secure backend, APIs, privacy/security design aur Google Play release preparation alag se karni hogi.</div>
+</section>
+
+<section class="card">
+  <h2>9. Faislay jo is draft mein lock kiye gaye hain</h2>
+  <ul>
+    <li>Platform ka global brand: King Ride Global.</li>
+    <li>Pakistan pehla launch country hoga.</li>
+    <li>Normal user ko app kholte hi sirf riding/booking nazar aayegi.</li>
+    <li>Login Gmail ya phone OTP se hoga.</li>
+    <li>Driver aur partner roles ke liye baad mein alag registration hogi.</li>
+    <li>Partner registration Build / Partner section ke andar hogi, home screen par nahi.</li>
+    <li>Pakistan mein province, district aur tehsil ke mutabiq District Partner application hogi.</li>
+    <li>Doosre mulkon ki registration unki apni policy aur central approval ke baad khulegi.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>10. District Partner Registration — Responsibilities First</h2>
+  <p>ڈسٹرکٹ پارٹنر کی رجسٹریشن سے پہلے درخواست دینے والا اوپر دی گئی ذمہ داریوں، کمیشن کے نظام، عملے، سب پارٹنرز، رازداری اور ضلع کے آپریشنز سے متعلق ہدایات پڑھے گا۔ ہدایات سمجھ کر قبول کرنے کے بعد ہی رجسٹریشن فارم مکمل کرے گا۔ شناختی دستاویزات کی تفصیلی ہدایات اس پالیسی حصے میں نہیں دکھائی جائیں گی۔</p>
+  <label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal">
+    <input type="checkbox" id="districtResponsibilitiesAccepted" style="width:auto;margin-top:6px">
+    میں نے ڈسٹرکٹ پارٹنر کی ذمہ داریوں اور تمام متعلقہ ہدایات کو پڑھ اور سمجھ لیا ہے، اور انہیں قبول کرتا/کرتی ہوں۔
+  </label>
+</section>
+
+<section class="card">
+  <h2>11. Admin Review, Accept / Reject aur Dashboard Activation</h2>
+  <ol class="steps">
+    <li>Applicant hidayaat parh kar confirmation deta hai aur registration form complete karta hai.</li>
+    <li>Applicant apne registration form mein maange gaye documents submit karta hai.</li>
+    <li>Application Central Admin ke dashboard mein “Pending Review” status ke sath pohanchti hai.</li>
+    <li>Admin application details, required documents, district selection aur office details check karta hai.</li>
+    <li>Admin application ko <strong>Accept</strong> ya <strong>Reject</strong> kar sakta hai. Reject karne par wajah/status applicant ko bataya jayega; zaroorat par correction karke dobara apply karne ka tareeqa diya ja sakta hai.</li>
+    <li>Accept hone par District Partner account activate hoga aur uska District Dashboard khul jayega.</li>
+    <li>Dashboard activate hone ke baad partner apne district ka approved kaam, staff aur local operations shuru kar sakta hai.</li>
+  </ol>
+  <div class="grid">
+    <div class="tile"><span class="pill">PENDING</span><strong style="margin-top:7px">Admin Review</strong><p>Application admin ke faislay ka intezar karegi. Dashboard locked rahega.</p></div>
+    <div class="tile"><span class="pill" style="background:#e6f5ed;color:#146b49">ACCEPTED</span><strong style="margin-top:7px">Dashboard Active</strong><p>Approval ke baad partner ko apne district ka dashboard access milega.</p></div>
+    <div class="tile"><span class="pill" style="background:#fdecec;color:#9b2828">REJECTED</span><strong style="margin-top:7px">Application Rejected</strong><p>Partner ko rejection reason aur next steps bataye jayenge.</p></div>
+  </div>
+  <div class="notice"><strong>Central Admin ka final control:</strong> District Partner ki application approve ya reject karne ka ikhtiyar Central Admin ke paas hoga. Approval se pehle koi District Dashboard access ya district operations start nahi kar sakta.</div>
+</section>
+
+
+<section class="card">
+  <h2>12. Har Country ke Liye Do Zubanein</h2>
+  <p>King Ride app aur website mein har mulk ke users ke liye do zubanein hongi: us mulk ki local / madri ya aam zubaan, aur English. User app ki settings se apni pasand ki zubaan badal sakega.</p>
+  <div class="grid">
+    <div class="tile"><strong>🇵🇰 Pakistan</strong><p>Urdu + English</p><span class="pill">Pakistan ke liye fixed languages</span></div>
+    <div class="tile"><strong>🌍 Doosre tamam mulk</strong><p>Us mulk ki local / madri zubaan + English</p><span class="pill">Country policy ke mutabiq</span></div>
+  </div>
+  <h3 style="margin-top:16px">Language selection ka demo</h3>
+  <label>Country select karein</label>
+  <select id="langCountry" onchange="updateLangDemo()">
+    <option value="pk">Pakistan</option>
+    <option value="sa">Saudi Arabia</option>
+    <option value="ae">United Arab Emirates</option>
+    <option value="other">Other country</option>
+  </select>
+  <div class="notice" style="margin-top:12px">
+    <strong>Is country mein app ki zubanein:</strong>
+    <p id="langOutput" style="font-size:18px;font-weight:bold;margin-bottom:0">Urdu + English</p>
+  </div>
+  <ul>
+    <li>Pakistan mein sirf Urdu aur English language options honge.</li>
+    <li>Saudi Arabia mein Arabic aur English; UAE mein Arabic aur English rakhi ja sakti hain.</li>
+    <li>Har doosre mulk ke liye uski local / madri zubaan aur English country activate karne se pehle set aur verify ki jayegi.</li>
+    <li>Agar kisi mulk ki local zubaan English ho ya multiple zubanein hon, to Central Admin us mulk ke liye munasib local language select karega.</li>
+    <li>Booking, login, OTP messages, notifications, help/support, policies, partner forms aur dashboard ke tamam buttons aur messages dono zubanon mein honge.</li>
+    <li>Arabic aur doosri right-to-left zubanon ke liye app aur website ka layout RTL support karega; English ke liye LTR.</li>
+    <li>Har country ki translation us mulk ki local zubaan samajhne wale reviewer se check karwai jayegi, khaas taur par legal aur safety instructions.</li>
+  </ul>
+  <div class="warn"><strong>Country activation rule:</strong> Kisi naye mulk ka language pack, local policy aur registration process mukammal aur approve hone ke baad hi us mulk ka app experience activate hoga.</div>
+</section>
+
+
+</div>
+<section class="card" id="driverRegistration">
+  <span class="pill">DRIVER MODULE · REGISTRATION</span>
+  <h2>ڈرائیور ڈیش بورڈ اور رجسٹریشن</h2>
+  <p>ڈرائیور اپنے اکاؤنٹ کے مینو سے Driver Dashboard کھول کر رجسٹریشن کرے گا۔ تمام لازمی معلومات اور دستاویزات مکمل کرنے کے بعد درخواست جمع کرے گا۔</p>
+  <div class="tabs"><button type="button" class="active" onclick="showDriverPanel('driverForm',this)">ڈرائیور رجسٹریشن</button><button type="button" onclick="showDriverPanel('driverInfo',this)">ہدایات</button></div>
+  <div id="driverForm" class="panel active">
+    <form onsubmit="demoDriverSubmit(event)">
+      <label>ڈرائیور کا پورا نام</label><input name="driverName" required placeholder="اپنا پورا نام لکھیں">
+      <label>موبائل نمبر</label><input name="driverPhone" required inputmode="tel" placeholder="03XXXXXXXXX">
+      <label>CNIC فرنٹ تصویر</label><input name="driverCnicFront" type="file" accept="image/*" capture="environment" required>
+      <label>CNIC بیک تصویر</label><input name="driverCnicBack" type="file" accept="image/*" capture="environment" required>
+      <label>گاڑی کے کاغذات</label><input name="vehiclePapers" type="file" accept="image/*,.pdf" multiple required>
+      <label>ڈرائیونگ لائسنس</label><input name="driverLicense" type="file" accept="image/*,.pdf" required>
+      <label>ایپ کے کیمرے سے لائیو تصویر</label><input name="driverLivePhoto" type="file" accept="image/*" capture="user" required>
+      <label>انشورنس کارڈ (اختیاری)</label><input name="insuranceCard" type="file" accept="image/*,.pdf">
+      <label>روڈ پرمٹ (اختیاری)</label><input name="roadPermit" type="file" accept="image/*,.pdf">
+      <div class="notice">انشورنس کارڈ اور روڈ پرمٹ اس فارم میں اختیاری ہیں۔ ان کے بغیر بھی درخواست جمع کرنے کا بٹن فعال رہے گا۔ تاہم گاڑی سڑک پر چلانے سے پہلے متعلقہ پاکستانی قانون اور مقامی ٹرانسپورٹ قواعد کے تحت جو دستاویز لازمی ہو، اسے حاصل کرنا ڈرائیور کی ذمہ داری ہوگی۔</div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:normal"><input type="checkbox" required style="width:auto;margin-top:5px"> میں تصدیق کرتا/کرتی ہوں کہ فراہم کردہ معلومات درست ہیں اور دستاویزات میری اپنی ہیں۔</label>
+      <button class="action" type="submit">ڈرائیور رجسٹریشن جمع کریں (Demo)</button>
+      <p class="small">یہ HTML ڈیمو ہے؛ حقیقی اپ لوڈ، تصدیق اور اکاؤنٹ منظوری کے لیے محفوظ بیک اینڈ درکار ہوگا۔</p>
+    </form>
+  </div>
+  <div id="driverInfo" class="panel">
+    <h3>رجسٹریشن کی ہدایات</h3>
+    <ol><li>اپنا پورا نام اور درست موبائل نمبر درج کریں۔</li><li>CNIC کے فرنٹ اور بیک کی واضح تصاویر دیں۔</li><li>گاڑی کے کاغذات اور درست ڈرائیونگ لائسنس اپ لوڈ کریں۔</li><li>لائیو تصویر اسی وقت ایپ کے اندر موجود کیمرے سے لیں؛ گیلری کی پرانی تصویر استعمال نہ کریں۔</li><li>انشورنس کارڈ اور روڈ پرمٹ اس فارم میں اختیاری اپ لوڈ ہیں؛ متعلقہ قانون کے تحت جہاں لازمی ہوں وہاں ان کی قانونی پابندی برقرار رہے گی۔</li></ol>
+  </div>
+</section>
+
+
+
+
+<style>
+:root{--kr-yellow:#ffd400;--kr-black:#050505}
+body{background:#f4f5f7}header{background:#050505;border-bottom:5px solid var(--kr-yellow)}.brand{color:var(--kr-yellow);font-size:20px;letter-spacing:2px}
+.mainnav{position:fixed;left:0;top:0;bottom:0;width:265px;z-index:1000;background:#050505;border-right:4px solid var(--kr-yellow);padding:14px 10px;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.mainnav .sidebrand{color:var(--kr-yellow);font-size:22px;font-weight:900;text-align:center;padding:12px 4px;border-bottom:2px solid var(--kr-yellow);margin-bottom:8px}
+.mainnav a{display:block;white-space:normal;color:#fff;text-decoration:none;background:#111;padding:11px 12px;border-radius:7px;font-size:14px;border-bottom:1px solid #333}.mainnav a:hover{background:var(--kr-yellow);color:#000}
+body{padding-left:265px}main{max-width:1250px;width:calc(100% - 26px)}#home{border:2px solid var(--kr-yellow);background:#fff}
+.opening-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.opening-card{border:3px solid var(--kr-yellow);border-radius:14px;background:#050505;color:white;min-height:155px;padding:16px 12px;text-align:center;display:flex;flex-direction:column;justify-content:space-between}.opening-card b{font-size:17px}.opening-card span{font-size:30px}.opening-card button{background:var(--kr-yellow);border:0;border-radius:9px;padding:11px;font-weight:900;font-size:15px;cursor:pointer;color:#050505}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.admin-grid .tile{border-top:4px solid var(--kr-yellow)}
+@media(max-width:850px){body{padding-left:0}.mainnav{position:relative;top:auto;bottom:auto;left:auto;width:auto;border-right:0;border-bottom:4px solid var(--kr-yellow);display:flex;flex-direction:column;max-height:none}.opening-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.opening-grid{grid-template-columns:1fr}}
+</style>
+<nav class="mainnav" aria-label="King Ride Global Side Menu">
+ <div class="sidebrand">👑 KING RIDE<br>GLOBAL</div>
+ <a href="#home">🏠 Four Main Dashboards</a><a href="#ridingDash">🚕 1. Riding</a><a href="#passenger">🚌 2. Passenger</a><a href="#goods">📦 3. Loading</a><a href="#companies">🚛 4. Transport / Company</a>
+ <a href="#adminDash">🛡️ Central Admin</a><a href="#districtDash">🏢 District Partner</a><a href="#disabilityDash">♿ Persons with Disabilities</a><a href="#driverRegistration">🚘 Driver Registration</a><a href="#customerRegistration">👤 Customer Account</a><a href="#bookingHistory">🕘 Booking History</a><a href="#paymentsRefunds">💳 Payments & Refunds</a><a href="#complaintsSupport">🎧 Complaints & Support</a><a href="#settingsLanguage">⚙️ Settings / Language</a><a href="#mapSection">🗺️ Live Map</a>
+</nav>
+<section class="card" id="home">
+ <div style="background:#050505;color:#fff;border-bottom:5px solid #ffd400;padding:16px;border-radius:12px;text-align:center;margin-bottom:15px"><div style="color:#ffd400;font-size:25px;font-weight:900">👑 KING RIDE GLOBAL</div><div>Pakistan First — International Countries Coming Soon</div></div>
+ <h2>Apni zaroorat ka dashboard select karein</h2>
+ <div class="opening-grid">
+  <div class="opening-card"><span>🚕</span><b>1. Riding</b><small>AC Car · Mini · Premium · Bike · Rickshaw · Courier</small><button onclick="openDash('ridingDash')">Open Riding</button></div>
+  <div class="opening-card"><span>🚌</span><b>2. Passenger</b><small>EURO · Daewoo · Wagon</small><button onclick="openDash('passenger')">Open Passenger</button></div>
+  <div class="opening-card"><span>📦</span><b>3. Loading</b><small>Loader · Rickshaw · Suzuki · Carry · Changan M9</small><button onclick="openDash('goods')">Open Loading</button></div>
+  <div class="opening-card"><span>🚛</span><b>4. Transport</b><small>Truck · Mazda · FM · Container · Dala · Pickup · Shehzore</small><button onclick="openDash('companies')">Open Transport</button></div>
+ </div>
+ <div class="grid" style="margin-top:15px"><div class="tile"><strong>🇵🇰 Pakistan</strong> <span class="pill">First Launch</span><p>Abhi Pakistan ke liye service planning.</p></div><div class="tile country-soon"><strong>🌍 Other Countries</strong><span class="pill">Coming Soon</span><p>Har mulk local approval ke baad activate hoga.</p></div></div>
+</section>
+<section class="card" id="mapSection">
+ <h2>Live Map — Pickup, Destination & Route</h2>
+ <p class="muted">نقشہ OpenStreetMap پر ہے۔ جگہ تلاش کرنے یا اپنی موجودہ لوکیشن لینے کے لیے انٹرنیٹ اور Location permission درکار ہے۔</p>
+ <div class="maprow"><div><label>Pickup Location</label><input id="pickupText" placeholder="Pickup شہر یا جگہ لکھیں"><button class="action" onclick="searchPlace('pickup')">Pickup تلاش کریں</button></div><div><label>Destination</label><input id="destinationText" placeholder="منزل لکھیں"><button class="action" onclick="searchPlace('destination')">Destination تلاش کریں</button></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="action" onclick="useMyLocation()">میری موجودہ لوکیشن</button><button class="action" onclick="drawRoute()">Route دکھائیں</button></div><div id="kingMap"></div><p id="mapStatus" class="small">Map loading…</p>
+</section>
+<section class="card" id="ridingDash"><h2>1. Riding Dashboard — Individual Ride Booking</h2><p>AC Car, Mini, Premium, Bike, Rickshaw aur Courier sab isi dashboard mein.</p>
+ <div class="formrow"><div><label>Pickup Location</label><input id="ridePickup" placeholder="Pickup location"></div><div><label>Destination</label><input id="rideDestination" placeholder="Destination"></div><div><label>Ride Type</label><select id="rideType"><option>AC Car</option><option>Mini</option><option>Premium Car</option><option>Bike</option><option>Rickshaw</option><option>Courier</option></select></div><div><label>Passengers / Items</label><input type="number" min="1" value="1"></div></div>
+ <div class="ratebox"><b>Kiraya per kilometer (demo rates — Admin badal sakta hai)</b><div class="formrow"><div>Bike: Rs <input id="rateBike" type="number" value="35" min="0"></div><div>Rickshaw: Rs <input id="rateRickshaw" type="number" value="45" min="0"></div><div>Mini: Rs <input id="rateMini" type="number" value="55" min="0"></div><div>AC Car: Rs <input id="rateAC" type="number" value="75" min="0"></div><div>Premium: Rs <input id="ratePremium" type="number" value="120" min="0"></div><div>Courier: Rs <input id="rateCourier" type="number" value="40" min="0"></div></div><p id="rideFare" class="notice">Route calculate hone ke baad estimated fare yahan nazar aayega.</p></div>
+ <button class="action" onclick="copyToMap('ride')">Map par Pickup / Destination set karein</button> <button class="action" onclick="calculateRideFare()">Fare Calculate karein</button> <button class="action" onclick="requestDriverOffers()">Online Drivers se Offers Lein</button>
+ <div id="driverOffers" class="tile" style="margin-top:12px">Abhi koi driver offer nahi. Demo mein backend/GPS ke baghair real drivers ko request nahi ja sakti.</div><p>Sirf mojooda online drivers ko request bheji jayegi. Har driver apna kiraya dega; aik offer accept karne par baqi offers cancel/expire hongi.</p></section>
+<section class="card" id="passenger"><h2>2. Passenger Dashboard — Company Seat Booking</h2><p>Is dashboard mein sirf EURO, Daewoo aur Wagon passenger companies hongi.</p>
+ <div class="formrow"><div><label>Pickup / From</label><input id="passPickup" placeholder="City / Stop"></div><div><label>Destination / To</label><input id="passDestination" placeholder="City / Stop"></div><div><label>Company</label><select id="passCompany"><option>EURO</option><option>Daewoo</option><option>Wagon</option></select></div><div><label>Travel Date</label><input type="date"></div><div><label>Seats</label><input type="number" min="1" value="1"></div></div>
+ <button class="action" onclick="demoNotice('Company routes, schedules, fares aur available seats ka live data company backend connect hone par aayega.')">Companies, Schedule & Seats Dekhein</button><div class="notice" style="margin-top:12px"><b>Refund:</b> approved passenger booking par full refund; 5% deduction nahi.</div></section>
+<section class="card" id="goods"><h2>3. Loading Dashboard — Local Goods / Loader</h2><p>Loader, Rickshaw, Suzuki, Carry Dabba, Changan M9 aur doosri chhoti loading gaariyan.</p>
+ <div class="formrow"><div><label>Pickup</label><input id="loadPickup" placeholder="Loading pickup"></div><div><label>Delivery</label><input id="loadDestination" placeholder="Delivery location"></div><div><label>Vehicle</label><select><option>Loader</option><option>Loading Rickshaw</option><option>Suzuki</option><option>Carry Dabba</option><option>Changan M9</option><option>Other small loader</option></select></div><div><label>Goods Details</label><input placeholder="Saman ki tafseel"></div></div>
+ <button class="action" onclick="copyToMap('load')">Map par location set karein</button> <button class="action" onclick="demoNotice('Loading providers ki live availability, fare offers aur booking backend connect hone par chalenge.')">Loading Booking Request</button>
+ <div class="warn" style="margin-top:12px"><b>Legal responsibility:</b> company goods ki legality, customs clearance aur prohibited items ki checking ki zimmedar hogi.</div><label><input type="checkbox" id="goodsLegalAccept" style="width:auto"> Main legal responsibility qabool karta/karti hoon.</label></section>
+<section class="card" id="companies"><h2>4. Transport Dashboard — Transport Companies</h2><p>Heavy aur commercial transport: Truck, Mazda, FM, Container. Light commercial companies: Dala, Pickup, Shehzore, chhota Mazda.</p>
+ <div class="dashgrid"><div class="tile"><strong>Heavy Transport</strong>Truck · Mazda · FM · Container</div><div class="tile"><strong>Light Commercial</strong>Dala · Pickup · Shehzore · Small Mazda</div></div>
+ <h3>Company Registration — Apni Company Type Select Karein</h3><div class="formrow"><div><label>Company Type</label><select id="companyType"><option value="passenger">Passenger Company (EURO / Daewoo / Wagon)</option><option value="loading">Loading Company (Loader / Suzuki / Carry / Changan M9)</option><option value="transport">Transport Company (Truck / Mazda / FM / Container / Dala / Pickup / Shehzore)</option></select></div><div><label>Company Name</label><input placeholder="Company ka naam"></div><div><label>Province</label><select id="companyProvince"><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Gilgit-Baltistan</option><option>Azad Jammu & Kashmir</option></select></div><div><label>District</label><input placeholder="Apna district likhein"></div></div>
+ <button class="action" onclick="demoNotice('Company application demo hai. Verification, documents aur approval secure backend ke baad hoga.')">Company Registration Submit (Demo)</button>
+ <p>Company apni type select karegi, phir province aur district select karegi. Har company ko usi category ka dashboard milega.</p><div class="dashgrid"><div class="tile"><strong>Routes & Stops</strong>Routes and schedules</div><div class="tile"><strong>Vehicles</strong>Vehicle records</div><div class="tile"><strong>Rates</strong>Per-km / route fares</div><div class="tile"><strong>Bookings</strong>Requests and status</div></div></section>
+<section class="card" id="adminDash">
+ <h2>Admin Dashboard — مرکزی انتظامیہ</h2><div class="dashgrid"><div class="tile"><strong>Applications</strong>تمام کمپنی/پارٹنر درخواستیں</div><div class="tile"><strong>District Control</strong>اضلاع approve / reject</div><div class="tile"><strong>Services</strong>سروس activation / pause</div><div class="tile"><strong>Reports</strong>شکایات، ادائیگیاں، رپورٹس</div><div class="tile"><strong>Users & Roles</strong>اختیارات اور اکاؤنٹس</div><div class="tile"><strong>Compliance</strong>قانونی/پالیسی جائزہ</div></div>
+ <h3>Central Admin — Complete Control & Monitoring</h3><div class="ratebox"><b>Monthly Global Summary (Backend se live data aayega)</b><div class="admin-grid"><div class="tile"><strong>All Provinces / Districts</strong>District-wise operations and activation</div><div class="tile"><strong>Monthly Commission</strong>Central 70% · District Partner 30% (Pakistan model)</div><div class="tile"><strong>All Users</strong>Customer, driver, company and partner accounts</div><div class="tile"><strong>Monthly Reports</strong>Bookings, gross collection, commission, refunds and payouts</div><div class="tile"><strong>Rate Management</strong>Riding category-wise per-km rates</div><div class="tile"><strong>Driver Offers</strong>Online drivers, submitted fares and accepted offers</div></div></div><div class="admin-grid">
+<div class="tile"><strong>All Bookings</strong>Passenger, ride-hailing aur loading bookings; status, cancellations aur refunds.</div><div class="tile"><strong>All Drivers</strong>Applications, verification, online/offline status, ratings, complaints and suspensions.</div><div class="tile"><strong>All Districts</strong>All districts, partner approval, activation, service coverage and reports.</div><div class="tile"><strong>Partner Income</strong>District Partner 30%, central 70%, monthly statements and payment history.</div><div class="tile"><strong>Company Management</strong>Passenger companies, goods carriers, routes, schedules, vehicles, seats and fares.</div><div class="tile"><strong>Payments & Refunds</strong>Collections, transactions, full passenger refunds and reconciliation.</div><div class="tile"><strong>Customer Accounts</strong>Customer records, account status, support and access control.</div><div class="tile"><strong>Complaints & Disputes</strong>Passenger, driver, company and partner complaints.</div><div class="tile"><strong>Legal & Compliance</strong>Registration acknowledgements, transport documents and goods legality declarations.</div><div class="tile"><strong>Audit & Security</strong>Admin activity logs, staff permissions, role-based access and security alerts.</div></div>
+<p class="warn">یہ ڈیمو ڈیش بورڈ ہے؛ حقیقی Admin login، محفوظ permissions، database اور audit logs backend پر نافذ کرنا ضروری ہے۔</p>
+</section>
+<section class="card" id="districtDash">
+ <h2>District Partner Dashboard — تمام اضلاع</h2><p>ہر ضلع کا اپنا الگ dashboard ہوگا۔ District Partner صرف اپنے منظور شدہ ضلع کا operational data دیکھ سکے گا۔</p>
+ <div class="formrow"><div><label>Province</label><select><option>Balochistan</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Other</option></select></div><div><label>District</label><input placeholder="اپنا ضلع منتخب/لکھیں"></div></div>
+ <div class="dashgrid"><div class="tile"><strong>Staff & Salaries</strong>عملہ، فرائض، تنخواہیں</div><div class="tile"><strong>Sub-partners</strong>سب پارٹنرز اور ادائیگیاں</div><div class="tile"><strong>Operations</strong>ڈرائیور، کمپنیاں، سروس اسٹیٹس</div><div class="tile"><strong>Reports</strong>ماہانہ آمدن/اخراجات</div></div>
+ <p><b>پاکستان کمیشن پالیسی:</b> اہل ماہانہ district commission میں 70% مرکزی کمپنی اور 30% District Partner؛ مرکزی نظام collection اور monthly accounting کرے گا۔</p>
+</section>
+<section class="card" id="disabilityDash">
+ <h2>Persons with Disabilities — خصوصی سہولت ڈیش بورڈ</h2><p>معذور افراد کے لیے accessible ride درخواست، معاونت کی درخواست، رجسٹریشن اور شکایت/مدد کا الگ حصہ۔</p>
+ <div class="formrow"><div><label>نام</label><input placeholder="Full name"></div><div><label>رابطہ نمبر</label><input type="tel" placeholder="03xx-xxxxxxx"></div><div><label>سہولت</label><select><option>Wheelchair accessible ride</option><option>معاون شخص کے ساتھ سفر</option><option>Special assistance</option></select></div><div><label>ضرورت کی تفصیل</label><input placeholder="اپنی ضرورت لکھیں"></div></div>
+ <button class="action" onclick="demoNotice('خصوصی سہولت کی درخواست محفوظ کرنے کے لیے secure backend درکار ہے۔')">درخواست جمع کریں (Demo)</button>
+</section>
+
+<section class="card" id="districtRegistration"><h2>District Partner Registration</h2><p>District Partner application aur mandatory policy acknowledgement registration section mein mojood hai.</p><button class="action" onclick="document.getElementById('pk').scrollIntoView({behavior:'smooth'})">Open Registration</button></section>
+<section class="card" id="customerRegistration"><h2>Customer Registration</h2><p>Customer account Gmail ya mobile verification se backend par complete hogi.</p></section><section class="card" id="bookingHistory"><h2>Booking History</h2><p>Completed, pending aur cancelled bookings ki history; real records ke liye database zaroori hai.</p></section><section class="card" id="paymentsRefunds"><h2>Payments & Refunds</h2><p>Payment records, transaction status aur approved passenger bookings par full refund policy.</p></section><section class="card" id="complaintsSupport"><h2>Complaints & Support</h2><p>Customer, driver, company aur District Partner ki complaints aur support requests.</p></section><section class="card" id="settingsLanguage"><h2>Settings / Language</h2><p>Country, language, account preferences aur notifications. Pakistan ke liye Urdu / English.</p></section>
+<footer>© King Ride Global — HTML H Complete Prototype</footer>
+</main>
+</div>
+<script>
+let authMethod='gmail';
+function setAuthMethod(method,btn){authMethod=method;document.querySelectorAll('.auth-tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const i=document.getElementById('authIdentity'),l=document.getElementById('authLabel');if(method==='gmail'){i.type='email';i.placeholder='example@gmail.com';l.textContent='Gmail Address';i.value='';}else{i.type='tel';i.placeholder='03XXXXXXXXX';l.textContent='Mobile Number';i.value='';}}
+function demoAuth(e){e.preventDefault();document.getElementById('authGate').style.display='none';document.getElementById('appShell').style.display='block';alert('Demo account session started. Real Gmail verification / mobile OTP Firebase connect hone ke baad chalega.');}
+function openDash(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+function copyToMap(prefix){const p=document.getElementById(prefix==='ride'?'ridePickup':'loadPickup');const d=document.getElementById(prefix==='ride'?'rideDestination':'loadDestination');document.getElementById('pickupText').value=p.value;document.getElementById('destinationText').value=d.value;document.getElementById('mapSection').scrollIntoView({behavior:'smooth'});}
+function calculateRideFare(){const km=window.kingRouteKm;if(!km){document.getElementById('rideFare').textContent='Pehle map par pickup aur destination set karke Route dikhayein.';return;}const type=document.getElementById('rideType').value;const key=type==='Bike'?'rateBike':type==='Rickshaw'?'rateRickshaw':type==='Mini'?'rateMini':type==='AC Car'?'rateAC':type==='Premium Car'?'ratePremium':'rateCourier';const rate=Number(document.getElementById(key).value||0);document.getElementById('rideFare').textContent=`Distance ${km} km × Rs ${rate}/km = Estimated Rs ${(km*rate).toFixed(0)} (demo estimate; final fare driver offer se confirm hoga).`; }
+function requestDriverOffers(){if(!window.kingRouteKm){demoNotice('Pehle pickup aur destination select karke route calculate karein.');return;}document.getElementById('driverOffers').textContent='Demo: nearby online drivers ko request bhejne ke liye GPS, live driver app aur backend/Firebase connection zaroori hai. Driver offers yahan show hongi.';}
+
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateLangDemo(){
+  const country = document.getElementById('langCountry').value;
+  const output = document.getElementById('langOutput');
+  const languages = {
+    pk: 'Urdu + English',
+    sa: 'Arabic + English',
+    ae: 'Arabic + English',
+    other: 'Us mulk ki local / madri zubaan + English (country activation par set hogi)'
+  };
+  output.textContent = languages[country] || languages.other;
+}
+
+function showPolicyLanguage(lang, btn) {
+  document.querySelectorAll('#districtPartnerPolicy .policy-language').forEach(el => el.hidden = true);
+  const panel = document.getElementById('policy-' + lang);
+  if (panel) panel.hidden = false;
+  const ur = document.getElementById('policy-accept-ur');
+  const en = document.getElementById('policy-accept-en');
+  if (ur) ur.hidden = lang !== 'ur';
+  if (en) en.hidden = lang !== 'en';
+  document.querySelectorAll('#districtPartnerPolicy .tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+
+function demoDistrictApproval() {
+  const note = document.getElementById('rideAvailability');
+  const book = document.getElementById('bookRideButton');
+  if (note) {
+    note.textContent = 'District Partner approved — Central Admin ne district services activate kar di hain.';
+    note.style.background = '#eef7f2';
+  }
+  if (book) {
+    book.textContent = 'Book a Ride';
+    book.style.opacity = '1';
+    book.style.pointerEvents = 'auto';
+  }
+}
+
+
+function showDriverPanel(id,btn){
+  document.querySelectorAll('#driverRegistration .panel').forEach(p=>p.classList.remove('active'));
+  const panel=document.getElementById(id); if(panel) panel.classList.add('active');
+  document.querySelectorAll('#driverRegistration .tabs button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+function demoDriverSubmit(event){
+  event.preventDefault();
+  alert('ڈیمو: ڈرائیور کی درخواست مکمل ہے۔ حقیقی رجسٹریشن اور دستاویزات محفوظ کرنے کے لیے بیک اینڈ درکار ہے۔');
+}
+
+// OpenStreetMap-powered interactive map; geocoding/routing need internet access.
+let kingMap, pickupMarker, destinationMarker, routeLine, pickupPoint, destinationPoint;
+function initKingMap(){
+ if(!window.L || kingMap) return;
+ kingMap=L.map('kingMap').setView([30.3753,69.3451],5);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(kingMap);
+ document.getElementById('mapStatus').textContent='Map ready. جگہ تلاش کریں یا اپنی لوکیشن استعمال کریں۔';
+ kingMap.on('click',e=>{if(!pickupPoint){setMapPoint('pickup',e.latlng,'Pickup')}else{setMapPoint('destination',e.latlng,'Destination')}});
+}
+function setMapPoint(which,latlng,label){let ll=[latlng.lat,latlng.lng];if(which==='pickup'){pickupPoint=ll;if(pickupMarker)kingMap.removeLayer(pickupMarker);pickupMarker=L.marker(ll).addTo(kingMap).bindPopup(label).openPopup()}else{destinationPoint=ll;if(destinationMarker)kingMap.removeLayer(destinationMarker);destinationMarker=L.marker(ll).addTo(kingMap).bindPopup(label).openPopup()}kingMap.setView(ll,13)}
+async function searchPlace(which){let val=document.getElementById(which==='pickup'?'pickupText':'destinationText').value.trim();if(!val){demoNotice('پہلے جگہ کا نام لکھیں۔');return}try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(val));let d=await r.json();if(!d.length)throw Error('جگہ نہیں ملی');setMapPoint(which,{lat:+d[0].lat,lng:+d[0].lon},val);document.getElementById('mapStatus').textContent=val+' map پر نشان زد ہوگئی۔'}catch(e){demoNotice('جگہ تلاش نہیں ہو سکی۔ انٹرنیٹ چیک کریں یا نقشے پر tap کرکے نشان لگائیں۔')}}
+function useMyLocation(){if(!navigator.geolocation){demoNotice('اس براؤزر میں location دستیاب نہیں۔');return}navigator.geolocation.getCurrentPosition(pos=>{let ll={lat:pos.coords.latitude,lng:pos.coords.longitude};setMapPoint('pickup',ll,'My location');document.getElementById('pickupText').value='My current location'},()=>demoNotice('Location permission دیں اور دوبارہ کوشش کریں۔'),{enableHighAccuracy:true,timeout:12000})}
+async function drawRoute(){if(!pickupPoint||!destinationPoint){demoNotice('پہلے pickup اور destination منتخب کریں۔');return}try{let u=`https://router.project-osrm.org/route/v1/driving/${pickupPoint[1]},${pickupPoint[0]};${destinationPoint[1]},${destinationPoint[0]}?overview=full&geometries=geojson`;let r=await fetch(u),d=await r.json();if(!d.routes?.length)throw Error();if(routeLine)kingMap.removeLayer(routeLine);routeLine=L.geoJSON(d.routes[0].geometry).addTo(kingMap);kingMap.fitBounds(routeLine.getBounds(),{padding:[20,20]});let km=(d.routes[0].distance/1000).toFixed(1);document.getElementById('mapStatus').textContent=`Route distance: ${km} km`; window.kingRouteKm=Number(km); calculateRideFare()}catch(e){demoNotice('Route سروس دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔')}}
+function demoNotice(msg){alert(msg)}
+window.addEventListener('load',()=>{if(window.L)initKingMap();else setTimeout(initKingMap,1000)});
+
+</script>
+</body>
+</html>
